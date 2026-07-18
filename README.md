@@ -13,30 +13,56 @@ Boss Mode turns OpenCode into a disciplined engineering workflow. Instead of jum
 
 ## Installation
 
-### Windows (PowerShell)
+### Option 1: Global (recommended — all projects)
 
 ```powershell
-# In your OpenCode project root:
+# Windows (PowerShell 5.1+)
 irm https://raw.githubusercontent.com/baseredge/opencode-boss-mode/main/install.ps1 | iex
 ```
 
-### Mac / Linux
-
 ```bash
-# In your OpenCode project root:
+# Mac / Linux
 curl -fsSL https://raw.githubusercontent.com/baseredge/opencode-boss-mode/main/install.sh | bash
 ```
 
-### Manual
+After restarting OpenCode, **boss** will appear in the mode selector alongside **build** and **plan**.
 
-1. Copy `agents/*.md` to your project `.opencode/agents/`
+### Option 2: Per-project only
+
+```powershell
+# Windows — install to current project only
+irm https://raw.githubusercontent.com/baseredge/opencode-boss-mode/main/install.ps1 | iex
+```
+
+```bash
+# Mac / Linux — install to current project only
+curl -fsSL https://raw.githubusercontent.com/baseredge/opencode-boss-mode/main/install.sh | bash
+```
+
+### Option 3: Manual
+
+1. Copy `agents/*.md` to `~/.config/opencode/agents/` (global) or `.opencode/agents/` (project)
 2. Copy `templates/AGENTS.md` to your project root
-3. Add `"instructions": ["AGENTS.md"]` to your `opencode.json`
-4. Create `docs/plans/` directory
+3. Add to `opencode.json`:
+   ```json
+   {
+     "instructions": ["AGENTS.md"],
+     "default_agent": "boss"
+   }
+   ```
+
+### Option 4: With custom default agent
+
+```powershell
+# Keep build as the default, but boss is still available in the mode selector
+irm https://.../install.ps1 | iex     # then manually keep default_agent: "build"
+```
 
 ## Usage
 
-Switch to **Boss Mode** when starting a non-trivial feature:
+After installing, restart OpenCode. You'll see **boss** in the mode selector (bottom of the window or via `Ctrl+K, Ctrl+M`).
+
+Select **boss** when starting a non-trivial feature:
 
 ```
 @boss I need to add a user registration API with database storage
@@ -48,6 +74,20 @@ The boss will:
 3. Write a plan to `docs/plans/`
 4. Ask you to confirm → then dispatch subagents
 5. Force testing + review before delivery
+
+### Subagents
+
+Type `@` in the chat to see all available subagents:
+- `@api-clone` — External API client (requires packet capture)
+- `@api-server` — Internal API endpoints
+- `@reverse` — JS reverse engineering / signature cracking
+- `@db` — Database schema & queries
+- `@browser` — Browser automation (DrissionPage, Playwright, CDP)
+- `@frontend` — Frontend UI/UX
+- `@test` — Run tests (auto-dispatched by boss)
+- `@review` — Code review (auto-dispatched by boss)
+- `@docs` — Documentation (auto-dispatched by boss)
+- `@ops` — Build & deploy scripts
 
 ## Architecture
 
@@ -75,7 +115,7 @@ opencode-boss-mode/
 
 ## Requirements
 
-- [OpenCode](https://opencode.ai) — the only supported platform
+- [OpenCode](https://opencode.ai) — Desktop or CLI, any version with agent support
 
 ## How It's Different
 
@@ -92,7 +132,9 @@ Other AI coding assistants jump straight to code. Boss Mode enforces:
 
 ## Customization
 
-The `AGENTS.md` template in your project root is the single source of truth for directory standards. Edit it to match your project's conventions. When standards change, `@docs` can propagate updates across all agent prompts.
+- **AGENTS.md** in your project root is the single source of truth for directory standards. Edit it to match your project's conventions.
+- Each agent prompt can be customized by editing the `.md` files in `~/.config/opencode/agents/` or `.opencode/agents/`.
+- When standards change, `@docs` can propagate updates across all agent prompts.
 
 ## License
 
